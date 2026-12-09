@@ -11,7 +11,7 @@ src=app/src/main
 "$bt/aapt2" compile --dir "$src/res" -o "$b/res.zip"
 python3 - "$src/AndroidManifest.xml" "$b/AndroidManifest.xml" <<'PY'
 import sys
-s=open(sys.argv[1]).read().replace('<manifest ','<manifest package="ua.osvald.svitlo" android:versionCode="6" android:versionName="0.2.4" ',1)
+s=open(sys.argv[1]).read().replace('<manifest ','<manifest package="ua.osvald.svitlo" android:versionCode="7" android:versionName="0.2.5" ',1)
 s=s.replace('    <uses-permission','    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>\n    <uses-permission',1)
 open(sys.argv[2],'w').write(s)
 PY
@@ -31,5 +31,5 @@ cp "$b/base.apk" "$b/unsigned.apk"
 if [ ! -f "$b/test-signing.jks" ]; then
   keytool -genkeypair -storepass android -keypass android -alias androiddebugkey -dname 'CN=Svitlo MK Debug,O=Local Development,C=UA' -keystore "$b/test-signing.jks" -keyalg RSA -keysize 2048 -validity 10000
 fi
-"$bt/apksigner" sign --ks "$b/test-signing.jks" --ks-pass pass:android --key-pass pass:android --out "$b/Svitlo-UA-0.2.4.apk" "$b/aligned.apk"
-"$bt/apksigner" verify --verbose "$b/Svitlo-UA-0.2.4.apk"
+"$bt/apksigner" sign --ks "$b/test-signing.jks" --ks-pass pass:android --key-pass pass:android --out "$b/Svitlo-UA-0.2.5.apk" "$b/aligned.apk"
+"$bt/apksigner" verify --verbose "$b/Svitlo-UA-0.2.5.apk"

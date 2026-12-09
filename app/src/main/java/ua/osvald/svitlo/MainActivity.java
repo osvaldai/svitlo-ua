@@ -19,6 +19,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
+    static final String STUDIO_URL="https://osvald-studio.com/";
     private int BG=0xff10191d,CARD=0xff1c292f,WHITE=0xffeff7f6,MUTED=0xffadc1cd,MINT=0xffaaf0cf;
     private boolean light=false;
     private String pickRegion="mk",pickRegionLabel="Миколаївська область";
@@ -197,7 +198,10 @@ public class MainActivity extends Activity {
                 more.setOnClickListener(v->{preservePosition=true;expandIntervals=!expandIntervals;dashboard();});add(graph,more,0);
             }
         }
-        add(root,graph,8);add(root,flat(freshness(),11,MUTED,false),8);
+        add(root,graph,8);
+        LinearLayout footer=row();grow(footer,flat(freshness(),11,MUTED,false));sep(footer,6);
+        footer.addView(action("Більше ↗","Більше застосунків на сайті Osvald Studio",()->openLink(STUDIO_URL)));
+        add(root,footer,5);
     }
     private void addLegend(LinearLayout legend,String display,String full,int color){
         TextView t=flat("● "+display,11,color,true);t.setContentDescription(full);grow(legend,t);
@@ -213,6 +217,7 @@ public class MainActivity extends Activity {
         menu.getMenu().add(0,6,5,"Джерело: "+Regional.sourceLabel(region));
         if(Regional.reportUrl(region)!=null)menu.getMenu().add(0,7,6,"Повідомити про неточність");
         menu.getMenu().add(0,8,7,"Як читати графік");
+        menu.getMenu().add(0,9,8,"Більше від Osvald Studio ↗");
         menu.setOnMenuItemClickListener(m->{switch(m.getItemId()){
             case 1:manageAddress();break;
             case 2: boolean enable=!Data.p(this).getBoolean("alerts",true);Data.p(this).edit().putBoolean("alerts",enable).apply();if(enable)notificationPermission();Alerts.replan(this);Toast.makeText(this,enable?"Сповіщення для адреси увімкнено":"Сповіщення для адреси вимкнено",Toast.LENGTH_SHORT).show();break;
@@ -222,6 +227,7 @@ public class MainActivity extends Activity {
             case 6:openLink(Regional.sourceUrl(region));break;
             case 7:openLink(Regional.reportUrl(region));break;
             case 8:new AlertDialog.Builder(this).setTitle("Як читати графік").setMessage("Зелене — у графіку не вказано вимкнення. Бурштинове — можливе, червоне — планове, сіре — немає даних. Сповіщення надходять за 15 хв і в запланований момент початку та відновлення. Графік не підтверджує фактичний стан світла.").setPositiveButton("Гаразд",null).show();break;
+            case 9:openLink(STUDIO_URL);break;
             default:return false;
         }return true;});menu.show();
     }
