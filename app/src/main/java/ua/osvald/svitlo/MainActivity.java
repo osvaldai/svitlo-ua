@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     int formVersion=0;
     boolean refreshing=false,settingAddress=false;
     boolean tomorrow=false;
+    boolean revealSelection=false;
     final Handler clock=new Handler(Looper.getMainLooper());
     final Runnable redraw=new Runnable(){public void run(){if(!settingAddress&&!refreshing){preservePosition=true;dashboard();}clock.postDelayed(this,60_000);}};
     int dp(float f){return Math.round(f*getResources().getDisplayMetrics().density);}
@@ -110,6 +111,7 @@ public class MainActivity extends Activity {
         return (Data.fresh(this)?"Оновлено ":"Дані можуть застаріти · ")+DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(Data.KYIV).format(Instant.ofEpochMilli(u));
     }
     private void dashboard(){
+        final boolean reveal=revealSelection;revealSelection=false;
         if(settingAddress)return;
         base();
         final String q=Data.p(this).getString("queue",""), address=Data.p(this).getString("address","");
@@ -133,7 +135,9 @@ public class MainActivity extends Activity {
         View selectedChip=null;
         for(String id:Profiles.all(this)){
             chip(chips,Profiles.title(this,id),id.equals(current),()->{
-                Profiles.select(this,id);tomorrow=false;expandIntervals=false;TimelineWidget.updateAll(this);dashboard();if(!Data.fresh(this))sync();
+                revealSelection=!id.equals(Profiles.selected(this));
+                Profiles.select(this,id);tomorrow=false;expandIntervals=false;TimelineWidget.updateAll(this);
+                if(!Data.fresh(this)&&!refreshing)sync();else dashboard();
             });
             if(id.equals(current))selectedChip=chips.getChildAt(chips.getChildCount()-1);
         }
@@ -202,6 +206,15 @@ public class MainActivity extends Activity {
         LinearLayout footer=row();grow(footer,flat(freshness(),11,MUTED,false));sep(footer,6);
         footer.addView(action("Більше ↗","Більше застосунків на сайті Osvald Studio",()->openLink(STUDIO_URL)));
         add(root,footer,5);
+        if(reveal)reveal(display,hero,graph);
+    }
+    /** The selected address changed: its schedule arrives with a short fade. Opacity only, so time labels never move. */
+    private void reveal(View... views){
+        if(!android.animation.ValueAnimator.areAnimatorsEnabled())return;
+        for(View v:views){
+            v.setAlpha(0.25f);
+            v.animate().alpha(1f).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
     }
     private void addLegend(LinearLayout legend,String display,String full,int color){
         TextView t=flat("● "+display,11,color,true);t.setContentDescription(full);grow(legend,t);
