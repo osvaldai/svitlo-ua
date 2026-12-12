@@ -32,6 +32,8 @@ public class MainActivity extends Activity {
     boolean refreshing=false,settingAddress=false;
     boolean tomorrow=false;
     boolean revealSelection=false;
+    boolean revealDay=false;
+    int revealRowsFrom=-1;
     final Handler clock=new Handler(Looper.getMainLooper());
     final Runnable redraw=new Runnable(){public void run(){if(!settingAddress&&!refreshing){preservePosition=true;dashboard();}clock.postDelayed(this,60_000);}};
     int dp(float f){return Math.round(f*getResources().getDisplayMetrics().density);}
@@ -41,6 +43,15 @@ public class MainActivity extends Activity {
         return t;
     }
     GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    /** Native ripple on the control's own rounded shape: the press is acknowledged on the first frame. */
+    android.graphics.drawable.Drawable pressable(android.graphics.drawable.Drawable content,int radius){
+        return new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(light?0x1f18273a:0x2effffff),content,content==null?shape(0xffffffff,radius):null);
+    }
+    /** Disabled controls read as disabled instead of keeping the enabled colour. */
+    android.content.res.ColorStateList enabledText(int color){
+        return new android.content.res.ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{(MUTED&0x00ffffff)|0x99000000,color});
+    }
+    void heading(TextView t){if(Build.VERSION.SDK_INT>=28)t.setAccessibilityHeading(true);}
     void add(LinearLayout host,View v,int top){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);host.addView(v,p);}
     LinearLayout panel(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(14),dp(16),dp(14));l.setBackground(shape(CARD,24));return l;}
     void base(){
@@ -51,7 +62,7 @@ public class MainActivity extends Activity {
         if(settingAddress)add(root,label("⚡  СВІТЛО",13,MINT,true),0);
     }
     Button button(LinearLayout parent,String s,int top,Runnable action){
-        Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setTextSize(15);b.setTextColor(WHITE);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(shape(light?0xffe5ebf2:0xff253745,16));b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->action.run());add(parent,b,top+4);return b;
+        Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setTextSize(15);b.setTextColor(enabledText(WHITE));b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(pressable(shape(light?0xffe5ebf2:0xff253745,16),16));b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->action.run());add(parent,b,top+4);return b;
     }
     void small(LinearLayout host,String s,int top){add(host,label(s,13,MUTED,false),top);}
     @Override public void onCreate(Bundle state){
@@ -86,7 +97,8 @@ public class MainActivity extends Activity {
     private void sep(LinearLayout r,int w){View x=new View(this);r.addView(x,new LinearLayout.LayoutParams(dp(w),1));}
     private TextView action(String t,String description,Runnable handler){
         TextView v=flat(t,15,MINT,true);v.setGravity(Gravity.CENTER);v.setPadding(dp(10),0,dp(10),0);
-        v.setMinHeight(dp(46));v.setMinWidth(dp(46));v.setBackground(shape(light?0xffe5ebf2:0xff253745,14));
+        v.setTextColor(enabledText(MINT));
+        v.setMinHeight(dp(48));v.setMinWidth(dp(48));v.setBackground(pressable(shape(light?0xffe5ebf2:0xff253745,14),14));
         v.setContentDescription(description);v.setOnClickListener(w->handler.run());return v;
     }
     private LinearLayout card(){
@@ -94,14 +106,16 @@ public class MainActivity extends Activity {
     }
     private void chip(LinearLayout chips,String name,boolean active,Runnable select){
         TextView x=flat(name,13,active?(light?0xffffffff:BG):WHITE,true);
-        x.setMaxWidth(dp(125));x.setMinHeight(dp(40));x.setGravity(Gravity.CENTER_VERTICAL);x.setPadding(dp(11),0,dp(11),0);
-        x.setBackground(shape(active?MINT:CARD,22));x.setContentDescription(name);
+        // 48 dp touch target; the drawn pill stays 40 dp tall.
+        x.setMaxWidth(dp(125));x.setMinHeight(dp(48));x.setGravity(Gravity.CENTER_VERTICAL);x.setPadding(dp(11),0,dp(11),0);
+        x.setBackground(new android.graphics.drawable.InsetDrawable(pressable(shape(active?MINT:CARD,22),22),0,dp(4),0,dp(4)));
+        x.setContentDescription(name);x.setSelected(active);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(6);chips.addView(x,p);
         x.setOnClickListener(v->select.run());
     }
     private void segment(LinearLayout bar,String text,boolean active,Runnable use){
-        TextView t=flat(text,14,active?WHITE:MUTED,active);t.setMinHeight(dp(44));t.setGravity(Gravity.CENTER);
-        if(active)t.setBackground(shape(CARD,12));
+        TextView t=flat(text,14,active?WHITE:MUTED,active);t.setMinHeight(dp(48));t.setGravity(Gravity.CENTER);
+        t.setBackground(pressable(active?shape(CARD,12):null,12));
         t.setSelected(active);t.setOnClickListener(v->use.run());grow(bar,t);
     }
     private String freshness(){
@@ -112,6 +126,8 @@ public class MainActivity extends Activity {
     }
     private void dashboard(){
         final boolean reveal=revealSelection;revealSelection=false;
+        final boolean dayReveal=revealDay;revealDay=false;
+        final int newRowsFrom=revealRowsFrom;revealRowsFrom=-1;
         if(settingAddress)return;
         base();
         final String q=Data.p(this).getString("queue",""), address=Data.p(this).getString("address","");
@@ -123,7 +139,7 @@ public class MainActivity extends Activity {
         final Data.Day day=Data.day(all,date);
         LinearLayout head=row();
         LinearLayout name=new LinearLayout(this);name.setOrientation(1);
-        add(name,flat("Світло",27,WHITE,true),0);
+        TextView title=flat("Світло",27,WHITE,true);heading(title);add(name,title,0);
         TextView display=flat(address,12,MUTED,false);display.setContentDescription(address);display.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Адреса").setMessage(address).setPositiveButton("Гаразд",null).show());add(name,display,4);grow(head,name);
         sep(head,6);
         TextView refresh=action("↻","Оновити графік",()->{if(!refreshing)sync();});refresh.setEnabled(!refreshing);head.addView(refresh);
@@ -156,7 +172,9 @@ public class MainActivity extends Activity {
         heroLine.addView(flat("Черга "+q,13,MINT,true));add(hero,heroLine,0);
         if(next!=null){
             LinearLayout metric=row();
-            grow(metric,flat(next.hours(),getResources().getConfiguration().screenWidthDp<350?21:24,WHITE,true));sep(metric,5);
+            TextView hours=flat(next.hours(),getResources().getConfiguration().screenWidthDp<350?21:24,WHITE,true);
+            hours.setFontFeatureSettings("tnum"); // Tabular digits: the minute redraw never shifts the time.
+            grow(metric,hours);sep(metric,5);
             metric.addView(flat(next.duration(),15,MINT,true));add(hero,metric,6);
         }
         if(!Data.fresh(this)&&Data.p(this).getLong("updated",0)>0)add(hero,flat("Збережений графік",11,MUTED,false),5);
@@ -164,12 +182,12 @@ public class MainActivity extends Activity {
 
         LinearLayout switcher=row();switcher.setPadding(dp(3),dp(3),dp(3),dp(3));
         switcher.setBackground(shape(light?0xffe5ebf2:0xff253745,15));
-        segment(switcher,"Сьогодні",!tomorrow,()->{tomorrow=false;expandIntervals=false;dashboard();});
-        segment(switcher,"Завтра",tomorrow,()->{tomorrow=true;expandIntervals=false;dashboard();});
+        segment(switcher,"Сьогодні",!tomorrow,()->{revealDay=tomorrow;tomorrow=false;expandIntervals=false;dashboard();});
+        segment(switcher,"Завтра",tomorrow,()->{revealDay=!tomorrow;tomorrow=true;expandIntervals=false;dashboard();});
         add(root,switcher,8);
 
         LinearLayout graph=card(),graphHeading=row();
-        grow(graphHeading,flat("Графік дня",16,WHITE,true));
+        TextView graphTitle=flat("Графік дня",16,WHITE,true);heading(graphTitle);grow(graphHeading,graphTitle);
         graphHeading.addView(flat(date.format(DateTimeFormatter.ofPattern("dd.MM")),12,MUTED,false));
         add(graph,graphHeading,0);
         ImageView img=new ImageView(this);img.setScaleType(ImageView.ScaleType.FIT_XY);
@@ -182,6 +200,7 @@ public class MainActivity extends Activity {
         addLegend(legend,"Планове","Планове вимкнення",light?0xffa62532:Chart.COLORS[Data.OFF]);
         addLegend(legend,"Невідомо","Немає опублікованих даних",MUTED);
         add(graph,legend,7);
+        final List<View> fresh=new ArrayList<>();
         if(!Data.hasData(day)){
             add(graph,flat("На цю дату графік не опубліковано",13,MUTED,false),9);
         }else{
@@ -192,14 +211,19 @@ public class MainActivity extends Activity {
             for(int j=0;j<limit;j++){
                 Data.Interval i=visible.get(j);
                 LinearLayout line=row();int tint=i.state==Data.OFF?(light?0xffa62532:Chart.COLORS[Data.OFF]):(light?0xff925315:Chart.COLORS[Data.POSSIBLE]);
-                TextView window=flat("●  "+i.hours(),14,tint,true);window.setContentDescription((i.state==Data.OFF?"Планове ":"Можливе ")+i.detail());grow(line,window);
-                line.addView(flat(i.duration(),13,MUTED,false));add(graph,line,8);
+                TextView window=flat("●  "+i.hours(),14,tint,true);window.setFontFeatureSettings("tnum");window.setContentDescription((i.state==Data.OFF?"Планове ":"Можливе ")+i.detail());line.addView(window);
+                // The kind is written out, not only coloured, so planned and possible read apart without colour.
+                // The time keeps its full width; with large fonts this caption is the part that shortens.
+                TextView kindText=flat((i.state==Data.OFF?"планове":"можливе")+" · "+i.duration(),13,MUTED,false);
+                kindText.setGravity(Gravity.END);kindText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                sep(line,8);grow(line,kindText);add(graph,line,8);
+                if(newRowsFrom>=0&&j>=newRowsFrom)fresh.add(line);
             }
             if(visible.isEmpty())add(graph,flat("Планових або можливих вимкнень не вказано",13,MUTED,false),9);
             if(visible.size()>3){
                 TextView more=flat(expandIntervals?"Згорнути":"Ще "+(visible.size()-3)+"  ▾",14,MINT,true);
-                more.setMinHeight(dp(36));more.setGravity(Gravity.CENTER_VERTICAL);
-                more.setOnClickListener(v->{preservePosition=true;expandIntervals=!expandIntervals;dashboard();});add(graph,more,0);
+                more.setMinHeight(dp(48));more.setGravity(Gravity.CENTER_VERTICAL);
+                more.setOnClickListener(v->{preservePosition=true;if(!expandIntervals)revealRowsFrom=3;expandIntervals=!expandIntervals;dashboard();});add(graph,more,0);
             }
         }
         add(root,graph,8);
@@ -207,6 +231,8 @@ public class MainActivity extends Activity {
         footer.addView(action("Більше ↗","Більше застосунків на сайті Osvald Studio",()->openLink(STUDIO_URL)));
         add(root,footer,5);
         if(reveal)reveal(display,hero,graph);
+        else if(dayReveal)reveal(graph);
+        else if(!fresh.isEmpty())reveal(fresh.toArray(new View[0])); // only the rows that "Ще" just revealed
     }
     /** The selected address changed: its schedule arrives with a short fade. Opacity only, so time labels never move. */
     private void reveal(View... views){
@@ -289,12 +315,14 @@ public class MainActivity extends Activity {
     void address(){pickRegion="mk";pickRegionLabel=Regional.regionLabels()[0];regionForm();}
     void regionForm(){
         settingAddress=true;int ver=++formVersion;base();
-        add(root,label("Нова адреса",37,WHITE,true),12);
+        TextView formTitle=label("Нова адреса",37,WHITE,true);heading(formTitle);add(root,formTitle,12);
         small(root,"Зберігай графіки для дому, роботи й близьких.",5);
         String[] labels=Regional.regionLabels(),keys=Regional.regionKeys();
         button(root,pickRegionLabel+"  ▾",12,()->new AlertDialog.Builder(this).setTitle("Область або оператор").setItems(labels,(d,n)->{pickRegion=keys[n];pickRegionLabel=labels[n];regionForm();}).show());
         alias=new EditText(this);alias.setTextColor(WHITE);alias.setHintTextColor(MUTED);alias.setHint("Назва адреси (необов’язково)");alias.setSingleLine();add(root,alias,8);
-        LinearLayout panel=panel();add(root,panel,14);TextView status=label("",14,MUTED,false);add(panel,status,0);
+        LinearLayout panel=panel();add(root,panel,14);TextView status=label("",14,MUTED,false);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); // TalkBack hears "loading" and lookup errors.
+        add(panel,status,0);
         if("mk".equals(pickRegion))mkForm(panel,status,ver);
         else {
             String region=pickRegion;
