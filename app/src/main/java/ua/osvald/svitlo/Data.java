@@ -25,9 +25,23 @@ final class Data {
             try(InputStream in=c.getInputStream(); ByteArrayOutputStream b=new ByteArrayOutputStream()){
                 byte[] buf=new byte[8192]; int n;
                 while((n=in.read(buf))!=-1){ b.write(buf,0,n); if(b.size()>3_000_000)throw new IOException("Large response"); }
-                return new JSONArray(b.toString(StandardCharsets.UTF_8.name()));
+                return new JSONArray(shallow(b.toString(StandardCharsets.UTF_8.name())));
             }
         } finally { c.disconnect(); }
+    }
+    static final int MAX_DEPTH=32;
+    // org.json parses recursively: a reply of ~3 MB of "[[[[" throws StackOverflowError, an Error that
+    // the sync job and UI do not catch, so one broken or hostile source would crash the app on every sync.
+    static String shallow(String s)throws JSONException{
+        boolean quoted=false,escaped=false;int depth=0;
+        for(int i=0;i<s.length();i++){
+            char c=s.charAt(i);
+            if(quoted){if(escaped)escaped=false;else if(c=='\\')escaped=true;else if(c=='"')quoted=false;continue;}
+            if(c=='"')quoted=true;
+            else if(c=='['||c=='{'){if(++depth>MAX_DEPTH)throw new JSONException("Response nested too deeply");}
+            else if(c==']'||c=='}'){if(--depth<0)throw new JSONException("Unbalanced response");}
+        }
+        return s;
     }
     static class Entry {
         final int id; final String label;
