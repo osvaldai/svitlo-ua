@@ -57,6 +57,13 @@ final class Chart {
             while(end<48&&day.slots[end]==state)end++;
             p.setColor(COLORS[state>=0&&state<COLORS.length?state:0]);
             c.drawRect(l+step*first,t,l+step*end+0.5f,d,p);
+            if(state==Data.POSSIBLE){
+                // Same hatching as the in-app chart: "possible" and "planned" differ by pattern, not only by colour.
+                final float from=l+step*first,to=l+step*end;
+                c.save();c.clipRect(from,t,to,d);p.setColor(0x2210191d);p.setStrokeWidth(3);
+                for(float px=from-38;px<to;px+=12)c.drawLine(px,d,px+38,t,p);
+                c.restore();
+            }
             first=end;
         }
         c.restore();
