@@ -107,8 +107,10 @@ public class MainActivity extends Activity {
     private void chip(LinearLayout chips,String name,boolean active,Runnable select){
         TextView x=flat(name,13,active?(light?0xffffffff:BG):WHITE,true);
         // 48 dp touch target; the drawn pill stays 40 dp tall.
-        x.setMaxWidth(dp(125));x.setMinHeight(dp(48));x.setGravity(Gravity.CENTER_VERTICAL);x.setPadding(dp(11),0,dp(11),0);
+        x.setMaxWidth(dp(125));x.setMinHeight(dp(48));x.setGravity(Gravity.CENTER_VERTICAL);
         x.setBackground(new android.graphics.drawable.InsetDrawable(pressable(shape(active?MINT:CARD,22),22),0,dp(4),0,dp(4)));
+        // After setBackground: an InsetDrawable background would otherwise replace this padding.
+        x.setPadding(dp(11),0,dp(11),0);
         x.setContentDescription(name);x.setSelected(active);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(6);chips.addView(x,p);
         x.setOnClickListener(v->select.run());
