@@ -8,7 +8,7 @@
 
 ### Встановлення й налаштування
 
-1. У розділі **Releases** завантажте `Svitlo-UA-0.2.5.apk`. Відкрийте файл на телефоні. Якщо Android запитає дозвіл на встановлення з цього джерела, дозволяйте його лише для застосунку, з якого відкриваєте довірений APK. Після встановлення дозвіл можна вимкнути.
+1. У розділі **Releases** завантажте `Svitlo-UA-0.2.6.apk`. Відкрийте файл на телефоні. Якщо Android запитає дозвіл на встановлення з цього джерела, дозволяйте його лише для застосунку, з якого відкриваєте довірений APK. Після встановлення дозвіл можна вимкнути.
 2. У застосунку натисніть **+ Адреса**, оберіть регіон або оператора. Де доступний адресний довідник, укажіть населений пункт, вулицю й будинок; інакше знайдіть свою чергу в довіднику оператора й оберіть її вручну.
 3. За потреби дайте адресі коротку назву (наприклад, «Дім», «Робота»). Можна зберегти до 12 адрес.
 4. Відкрийте меню **⋯ → Додати віджет** або додайте **Світло** через меню віджетів Android. Малий розмір показує найближчий час, середній — шкалу сьогодні, великий — і завтра, якщо опубліковано. Щоб змінити розмір, затисніть віджет і потягніть його рамку. Мінімальний розмір залежить від лаунчера.
@@ -26,7 +26,7 @@
 
 ### Збірка
 
-Відкрийте проект в Android Studio з JDK 17 та Android SDK 35. Для CLI використайте Gradle 8.9 і `gradle assembleDebug`. Linux-скрипт `./build-local.sh` підтримує SDK Build Tools 35.0.0 та JDK або ECJ. Тестовий APK не є релізом Google Play. Ключ підпису не публікується; локальна збірка з іншим ключем не встановиться поверх бінарного релізу.
+Відкрийте проект в Android Studio з JDK 17 та Android SDK 35. Для CLI використайте Gradle 8.9 і `gradle assembleDebug`. Linux-скрипт `./build-local.sh` підтримує SDK Build Tools 35.0.0 та JDK або ECJ. APK із Releases не є релізом Google Play. Починаючи з 0.2.6 він підписаний постійним релізним ключем, тому попередню версію треба спершу видалити. Ключ підпису не публікується; локальна збірка з іншим ключем не встановиться поверх бінарного релізу. Без `SVITLO_KEYSTORE_PROPERTIES` скрипт підписує APK тестовим ключем.
 
 ## English
 
@@ -34,7 +34,7 @@
 
 ### Install and set up
 
-1. Download `Svitlo-UA-0.2.5.apk` from **Releases** and open it on your phone. If Android asks for permission to install from that source, enable it only for the app opening the trusted APK. You can turn the permission off afterwards.
+1. Download `Svitlo-UA-0.2.6.apk` from **Releases** and open it on your phone. If Android asks for permission to install from that source, enable it only for the app opening the trusted APK. You can turn the permission off afterwards.
 2. Choose **+ Адреса** (Add address), then the region or utility. Where a lookup is available, select your settlement, street and building. Otherwise, check the utility’s published lookup and select your outage group manually.
 3. Add an optional label such as Home or Work. You can keep up to 12 addresses.
 4. Use **⋯ → Додати віджет** (Add widget) or pick **Світло** in your launcher. The small widget shows the next transition, the medium widget adds today’s timeline, and the large widget adds tomorrow when published. Long-press the widget and drag its sizing handles. Actual minimum size depends on the launcher.
@@ -52,4 +52,4 @@ The **Більше ↗** (More) button opens the [Osvald Studio website](https:/
 
 ### Build
 
-Open the project in Android Studio with JDK 17 and Android SDK 35. On the command line use Gradle 8.9 and `gradle assembleDebug`. The optional Linux `./build-local.sh` uses Build Tools 35.0.0 and JDK or ECJ. The supplied APK is a test build, not a Google Play release. The signing key is not published; builds signed with a different key cannot update the binary release in place.
+Open the project in Android Studio with JDK 17 and Android SDK 35. On the command line use Gradle 8.9 and `gradle assembleDebug`. The optional Linux `./build-local.sh` uses Build Tools 35.0.0 and JDK or ECJ. The APK in Releases is not a Google Play release. From 0.2.6 it is signed with a permanent release key, so remove any earlier version first. The signing key is not published; builds signed with a different key cannot update the binary release in place. Without `SVITLO_KEYSTORE_PROPERTIES` the script signs the APK with a test key.
