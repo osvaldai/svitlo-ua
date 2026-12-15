@@ -120,11 +120,12 @@ public class MainActivity extends Activity {
         t.setBackground(pressable(active?shape(CARD,12):null,12));
         t.setSelected(active);t.setOnClickListener(v->use.run());grow(bar,t);
     }
-    private String freshness(){
-        long u=Data.p(this).getLong("updated",0);
+    private String freshness(Data.Cache cache,long now){
         if(refreshing)return "Оновлюю графік…";
-        if(u==0)return "Графік ще не завантажено";
-        return (Data.fresh(this)?"Оновлено ":"Дані можуть застаріти · ")+DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(Data.KYIV).format(Instant.ofEpochMilli(u));
+        if(cache.state==Data.CacheState.CORRUPT)return "Потрібне оновлення";
+        if(cache.state==Data.CacheState.MISSING)return "Графік ще не завантажено";
+        if(cache.updated==0||cache.updated>now)return "Час оновлення невідомий";
+        return (cache.fresh(now)?"Оновлено ":"Дані можуть застаріти · ")+DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(Data.KYIV).format(Instant.ofEpochMilli(cache.updated));
     }
     private void dashboard(){
         final boolean reveal=revealSelection;revealSelection=false;
@@ -132,11 +133,14 @@ public class MainActivity extends Activity {
         final int newRowsFrom=revealRowsFrom;revealRowsFrom=-1;
         if(settingAddress)return;
         base();
-        final String q=Data.p(this).getString("queue",""), address=Data.p(this).getString("address","");
+        final android.content.SharedPreferences preferences=Data.p(this);
+        final String q=preferences.getString("queue",""), address=preferences.getString("address","");
         final String current=Profiles.selected(this);
         final LocalDate today=LocalDate.now(Data.KYIV),date=tomorrow?today.plusDays(1):today;
         final Instant now=Instant.now();
-        final List<Data.Day> all=Data.saved(this);
+        final Data.Cache cache=Data.cache(preferences);
+        final boolean corrupt=cache.state==Data.CacheState.CORRUPT;
+        final List<Data.Day> all=cache.days;
         final List<Data.Interval> intervals=Data.intervals(all);
         final Data.Day day=Data.day(all,date);
         LinearLayout head=row();
@@ -167,7 +171,7 @@ public class MainActivity extends Activity {
         for(Data.Interval i:intervals)if(i.end.isAfter(now)){next=i;break;}
         LinearLayout hero=card(); LinearLayout heroLine=row();
         String kind=next!=null&&next.state==Data.POSSIBLE?"можливе":"планове";
-        String headText=next==null?(Data.hasData(Data.day(all,today))?"Далі вимкнень не вказано":"Графіка на сьогодні немає"):
+        String headText=corrupt?"Кеш пошкоджено":next==null?(Data.hasData(Data.day(all,today))?"Далі вимкнень не вказано":"Графіка на сьогодні немає"):
             (next.start.atZone(Data.KYIV).toLocalDate().isAfter(today)?"Завтра · "+kind:
              (next.start.isAfter(now)?"Найближче · "+kind:"Зараз · "+kind));
         grow(heroLine,flat(headText,13,MUTED,true));sep(heroLine,6);
@@ -179,7 +183,7 @@ public class MainActivity extends Activity {
             grow(metric,hours);sep(metric,5);
             metric.addView(flat(next.duration(),15,MINT,true));add(hero,metric,6);
         }
-        if(!Data.fresh(this)&&Data.p(this).getLong("updated",0)>0)add(hero,flat("Збережений графік",11,MUTED,false),5);
+        if(!all.isEmpty()&&!cache.fresh(now.toEpochMilli()))add(hero,flat("Збережений графік",11,MUTED,false),5);
         add(root,hero,8);
 
         LinearLayout switcher=row();switcher.setPadding(dp(3),dp(3),dp(3),dp(3));
@@ -204,7 +208,8 @@ public class MainActivity extends Activity {
         add(graph,legend,7);
         final List<View> fresh=new ArrayList<>();
         if(!Data.hasData(day)){
-            add(graph,flat("На цю дату графік не опубліковано",13,MUTED,false),9);
+            if(corrupt)small(graph,"Не вдалося прочитати збережений графік. Натисни «Оновити».",9);
+            else add(graph,flat("На цю дату графік не опубліковано",13,MUTED,false),9);
         }else{
             List<Data.Interval> visible=new ArrayList<>();
             final Instant left=date.atStartOfDay(Data.KYIV).toInstant(),right=date.plusDays(1).atStartOfDay(Data.KYIV).toInstant();
@@ -229,7 +234,7 @@ public class MainActivity extends Activity {
             }
         }
         add(root,graph,8);
-        LinearLayout footer=row();grow(footer,flat(freshness(),11,MUTED,false));sep(footer,6);
+        LinearLayout footer=row();grow(footer,flat(freshness(cache,now.toEpochMilli()),11,MUTED,false));sep(footer,6);
         footer.addView(action("Більше ↗","Більше застосунків на сайті Osvald Studio",()->openLink(STUDIO_URL)));
         add(root,footer,5);
         if(reveal)reveal(display,hero,graph);

@@ -105,11 +105,13 @@ public class Alerts extends BroadcastReceiver {
         List<Event> events=new ArrayList<>();
         for(String id:Profiles.all(c)){
             SharedPreferences p=Profiles.data(c,id);
-            if(!p.getBoolean("alerts",true)||!Data.fresh(p))continue;
+            if(!p.getBoolean("alerts",true))continue;
+            Data.Cache cache=Data.cache(p);
+            if(!cache.fresh(now))continue;
             Set<String> stored=p.getStringSet(SENT,java.util.Collections.emptySet());
             Set<String> sent=prune(stored,now);
             if(pruneSaved&&!stored.equals(sent))p.edit().putStringSet(SENT,sent).apply();
-            for(Data.Interval i:Data.intervals(Data.saved(p))){
+            for(Data.Interval i:Data.intervals(cache.days)){
                 if(i.state!=Data.OFF)continue;
                 for(Phase phase:Phase.values()){
                     Event event=new Event(id,i,phase);

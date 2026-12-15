@@ -102,10 +102,11 @@ public class TimelineWidget extends AppWidgetProvider {
             String addr=p.getString("label","").trim();
             if(addr.isEmpty())addr=p.getString("address","").trim();
             title=q.isEmpty()?"Світло":(addr.isEmpty()?"Світло":addr)+" · "+q;
-            List<Data.Day> days=Data.saved(c);
+            Data.Cache cache=Data.cache(p);
+            List<Data.Day> days=cache.days;
             today=Data.day(days,date);
             tomorrow=Data.day(days,date.plusDays(1));
-            final boolean stale=!Data.fresh(c);
+            final boolean stale=!cache.fresh(instant.toEpochMilli());
             final boolean hasToday=Data.hasData(today),hasTomorrow=Data.hasData(tomorrow);
             todayDescription=hasToday?"Сьогодні"+(stale?" · кеш":""):"Сьогодні · немає даних";
             tomorrowDescription=hasTomorrow?"Завтра"+(stale?" · кеш":""):"Завтра · ще немає даних";
@@ -114,6 +115,8 @@ public class TimelineWidget extends AppWidgetProvider {
                 for(Data.Interval i:Data.intervals(days))if(i.end.isAfter(instant)){next=i;break;}
             if(q.isEmpty()){
                 headline="Додай адресу";compact=headline;hint="Торкнись, щоб відкрити";headlineColor=0xfff6fafb;
+            }else if(cache.state==Data.CacheState.CORRUPT){
+                headline="Кеш пошкоджено";compact="Онови графік";hint="Відкрий застосунок";headlineColor=0xfff6fafb;
             }else if(next!=null){
                 final boolean active=!next.start.isAfter(instant);
                 final boolean isTomorrow=next.start.atZone(Data.KYIV).toLocalDate().isAfter(date);
