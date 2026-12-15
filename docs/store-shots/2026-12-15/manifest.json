@@ -1,0 +1,142 @@
+[
+  {
+    "path": "Google-Play/design-proofs/uk/01.jpg",
+    "locale": "uk",
+    "headline": "Знайди чергу за адресою",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "efaa0882de81964d5083810a1c55fa42c4d889f82a55981a49f902b7d6ceada2",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/uk/02.jpg",
+    "locale": "uk",
+    "headline": "Читай графік на шкалі",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "e148675b12f128f351bb759f33fec245aa55ff3319bdcf8f9715b5a39b29638c",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/uk/03.jpg",
+    "locale": "uk",
+    "headline": "Отримуй нагадування",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "df1b04036b3ad7f2104795d4e07d366ab8258ab18d2d6bdbd53100ee4e0f4ef3",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/uk/04.jpg",
+    "locale": "uk",
+    "headline": "Перевір графік у віджеті",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "12d59ab5b83e32477ffb0cb6873c3e4edb3f960113b52fe08c60822c2021d891",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "App-Store/design-proofs/uk/01.jpg",
+    "locale": "uk",
+    "headline": "Знайди чергу за адресою",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "b3de7022b6b1b944abda56aa1df1f91bad44c5d7b51a1d31aa384db1047006c4",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "App-Store/design-proofs/uk/02.jpg",
+    "locale": "uk",
+    "headline": "Читай графік на шкалі",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "4ce755cd3bbbebdc551c7f650feea0b905bf4c81cd54760e817517bb860cfd0b",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "App-Store/design-proofs/uk/03.jpg",
+    "locale": "uk",
+    "headline": "Отримуй нагадування",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "9323e4b5778ff0dd96b38629bdf8c87b545bfa20e070c7e708f6e9217571a8b0",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "Google-Play/design-proofs/en-US/01.jpg",
+    "locale": "en-US",
+    "headline": "Find your outage group",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "5fa4ce59294cb633553d82e675e12d0b9d5de764aa0241f9e172bab1268364e0",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/en-US/02.jpg",
+    "locale": "en-US",
+    "headline": "Read the outage timeline",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "57aab83473a7109471ffbee27989e0e66ac31bcc3ce1ec538708651549e54957",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/en-US/03.jpg",
+    "locale": "en-US",
+    "headline": "Get schedule reminders",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "7950d8ce263701cdf33f33506625321b086e52872e69c802258d25ab57bdcc31",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "Google-Play/design-proofs/en-US/04.jpg",
+    "locale": "en-US",
+    "headline": "Check schedules on a widget",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "40cf0670d646d9604856c2b55f933eac82b7be4eb6fa931c664b9be67ad9b0c5",
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "path": "App-Store/design-proofs/en-US/01.jpg",
+    "locale": "en-US",
+    "headline": "Find your outage group",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "a94fd01fd6ed837a8f7562adcdd086398fdefe6188c2b8c982baa25397612b49",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "App-Store/design-proofs/en-US/02.jpg",
+    "locale": "en-US",
+    "headline": "Read the outage timeline",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "2d23ca1c226e5b14d8691e7de0896b5b5d965fecf686b8c0c4840ffae49902c9",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "App-Store/design-proofs/en-US/03.jpg",
+    "locale": "en-US",
+    "headline": "Get schedule reminders",
+    "source": "designer proof",
+    "publish_ready": false,
+    "sha256": "0fd609a9b65d438ceb9d5d9f0d69a45b3a3f416518b897b6311843b793845fe6",
+    "width": 1206,
+    "height": 2622
+  }
+]
