@@ -112,18 +112,51 @@ final class Data {
             }
         } return out;
     }
-    static List<Day> saved(Context c){return saved(p(c));}
-    static List<Day> saved(SharedPreferences prefs){
+    enum CacheState { MISSING, READABLE, CORRUPT }
+    static final class Cache {
+        final CacheState state;
+        final List<Day> days;
+        final long updated;
+        Cache(CacheState state,List<Day> days,long updated){
+            this.state=state;this.days=Collections.unmodifiableList(days);this.updated=updated;
+        }
+        boolean fresh(long now){return state==CacheState.READABLE&&updated>0&&updated<=now&&now-updated<3*3600_000L;}
+    }
+    static Cache cache(SharedPreferences prefs){return decodeCache(prefs.getAll());}
+    static Cache decodeCache(Map<String,?> snapshot){
+        // Payload and timestamp must come from the same preferences snapshot.
+        Object raw=snapshot.get("days"),time=snapshot.get("updated");
+        if(raw==null&&!snapshot.containsKey("days")&&(time==null||Long.valueOf(0).equals(time)))
+            return new Cache(CacheState.MISSING,Collections.emptyList(),0);
         try {
-            JSONArray a=new JSONArray(prefs.getString("days","[]"));List<Day> out=new ArrayList<>();
-            for(int i=0;i<a.length();i++){JSONArray item=a.getJSONArray(i);Day d=new Day(LocalDate.parse(item.getString(0)));for(int j=0;j<48;j++)d.slots[j]=item.getInt(j+1);out.add(d);}
-            return out;
-        }catch(Exception e){return Collections.emptyList();}
+            if(!(raw instanceof String))throw new JSONException("Invalid cached schedule");
+            JSONTokener tokens=new JSONTokener(shallow((String)raw));
+            Object value=tokens.nextValue();
+            if(!(value instanceof JSONArray)||tokens.nextClean()!=0)throw new JSONException("Invalid cached schedule");
+            JSONArray rows=(JSONArray)value;List<Day> out=new ArrayList<>();
+            LocalDate previous=null;
+            for(int i=0;i<rows.length();i++){
+                JSONArray item=rows.getJSONArray(i);
+                if(item.length()!=49)throw new JSONException("Invalid cached day size");
+                Day d=new Day(LocalDate.parse(item.getString(0)));
+                if(previous!=null&&!d.date.isAfter(previous))throw new JSONException("Invalid cached date order");
+                for(int j=0;j<d.slots.length;j++){
+                    Object slot=item.get(j+1);
+                    if(!(slot instanceof Integer)||(int)slot<UNKNOWN||(int)slot>OFF)
+                        throw new JSONException("Invalid cached slot");
+                    d.slots[j]=(int)slot;
+                }
+                out.add(d);previous=d.date;
+            }
+            return new Cache(CacheState.READABLE,out,time instanceof Long?Math.max(0,(long)time):0);
+        }catch(JSONException|DateTimeException e){
+            return new Cache(CacheState.CORRUPT,Collections.emptyList(),0);
+        }
     }
     static Day day(List<Day> days,LocalDate date){for(Day d:days)if(d.date.equals(date))return d;return new Day(date);}
     static boolean hasData(Day d){for(int x:d.slots)if(x!=UNKNOWN)return true;return false;}
     static boolean fresh(Context c){return fresh(p(c));}
-    static boolean fresh(SharedPreferences prefs){long now=System.currentTimeMillis(),t=prefs.getLong("updated",0);return t>0&&t<=now&&now-t<3*3600_000L;}
+    static boolean fresh(SharedPreferences prefs){return cache(prefs).fresh(System.currentTimeMillis());}
     static void refresh(Context c)throws Exception{refresh(c,Profiles.selected(c));}
     static synchronized void refresh(Context c,String profile)throws Exception{
         SharedPreferences pref=Profiles.data(c,profile);String chosen=pref.getString("queue","");if(chosen.isEmpty())return;
