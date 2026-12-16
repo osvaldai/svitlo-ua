@@ -20,7 +20,7 @@ import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
     static final String STUDIO_URL="https://osvald-studio.com/";
-    private int BG=0xff10191d,CARD=0xff1c292f,WHITE=0xffeff7f6,MUTED=0xffadc1cd,MINT=0xffaaf0cf;
+    private int BG=0xff10191d,CARD=0xff182329,WHITE=0xffe4eeed,MUTED=0xffadc1cd,MINT=0xffa3debf;
     private boolean light=false;
     private String pickRegion="mk",pickRegionLabel="Миколаївська область";
     private EditText alias;
@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     }
     /** Disabled controls read as disabled instead of keeping the enabled colour. */
     android.content.res.ColorStateList enabledText(int color){
-        return new android.content.res.ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{(MUTED&0x00ffffff)|0x99000000,color});
+        return new android.content.res.ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{(MUTED&0x00ffffff)|(light?0x99000000:0xdb000000),color});
     }
     void heading(TextView t){if(Build.VERSION.SDK_INT>=28)t.setAccessibilityHeading(true);}
     void add(LinearLayout host,View v,int top){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);host.addView(v,p);}
@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
         if(settingAddress)add(root,label("⚡  СВІТЛО",13,MINT,true),0);
     }
     Button button(LinearLayout parent,String s,int top,Runnable action){
-        Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setTextSize(15);b.setTextColor(enabledText(WHITE));b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(pressable(shape(light?0xffe5ebf2:0xff253745,16),16));b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->action.run());add(parent,b,top+4);return b;
+        Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setTextSize(15);b.setTextColor(enabledText(WHITE));b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(pressable(shape(light?0xffe5ebf2:0xff26363f,16),16));b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->action.run());add(parent,b,top+4);return b;
     }
     void small(LinearLayout host,String s,int top){add(host,label(s,13,MUTED,false),top);}
     @Override public void onCreate(Bundle state){
@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
     private TextView action(String t,String description,Runnable handler){
         TextView v=flat(t,15,MINT,true);v.setGravity(Gravity.CENTER);v.setPadding(dp(10),0,dp(10),0);
         v.setTextColor(enabledText(MINT));
-        v.setMinHeight(dp(48));v.setMinWidth(dp(48));v.setBackground(pressable(shape(light?0xffe5ebf2:0xff253745,14),14));
+        v.setMinHeight(dp(48));v.setMinWidth(dp(48));v.setBackground(pressable(shape(light?0xffe5ebf2:0xff26363f,14),14));
         v.setContentDescription(description);v.setOnClickListener(w->handler.run());return v;
     }
     private LinearLayout card(){
@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
         add(root,hero,8);
 
         LinearLayout switcher=row();switcher.setPadding(dp(3),dp(3),dp(3),dp(3));
-        switcher.setBackground(shape(light?0xffe5ebf2:0xff253745,15));
+        switcher.setBackground(shape(light?0xffe5ebf2:0xff26363f,15));
         segment(switcher,"Сьогодні",!tomorrow,()->{revealDay=tomorrow;tomorrow=false;expandIntervals=false;dashboard();});
         segment(switcher,"Завтра",tomorrow,()->{revealDay=!tomorrow;tomorrow=true;expandIntervals=false;dashboard();});
         add(root,switcher,8);
@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         graphHeading.addView(flat(date.format(DateTimeFormatter.ofPattern("dd.MM")),12,MUTED,false));
         add(graph,graphHeading,0);
         ImageView img=new ImageView(this);img.setScaleType(ImageView.ScaleType.FIT_XY);
-        img.setBackground(shape(0xff1c292f,12));img.setPadding(dp(6),dp(2),dp(6),dp(1));img.setImageBitmap(Chart.bitmap(day,!tomorrow));
+        img.setBackground(shape(0xff182329,12));img.setPadding(dp(6),dp(2),dp(6),dp(1));img.setImageBitmap(Chart.bitmap(day,!tomorrow));
         img.setContentDescription("Таймлайн: зелений — немає планового вимкнення; бурштиновий — можливе; червоний — планове; сірий — немає даних.");
         LinearLayout.LayoutParams graphSize=new LinearLayout.LayoutParams(-1,dp(47));graphSize.topMargin=dp(6);graph.addView(img,graphSize);
         LinearLayout legend=row();
