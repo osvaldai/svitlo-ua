@@ -3,7 +3,7 @@ import android.graphics.*;
 import java.time.*;
 
 final class Chart {
-    static final int[] COLORS={0xff43535a,0xffaaf0cf,0xfff7c368,0xffff807e};
+    static final int[] COLORS={0xff788c93,0xffa3debf,0xfff1c27c,0xfffa9890};
     private static final String[] AXIS={"00:00","06:00","12:00","18:00","24:00"};
     static Bitmap bitmap(Data.Day day,boolean marker){
         final int w=660,h=105; Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
