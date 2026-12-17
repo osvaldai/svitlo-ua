@@ -7,7 +7,6 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 
 /** Store review is an attempt, not a promise that Play shows a prompt. */
 final class NativeReview {
-    static final long WAIT_MS = 21 * 24 * 60 * 60 * 1000L;
     private static boolean pending;
     private static boolean requestedThisRun;
 
@@ -18,10 +17,6 @@ final class NativeReview {
     static void observe(Activity a) {
         SharedPreferences p = prefs(a);
         if (!p.contains("first")) p.edit().putLong("first", System.currentTimeMillis()).apply();
-    }
-
-    static boolean due(long first, long now, boolean attempted) {
-        return !attempted && first > 0 && now >= first && now - first >= WAIT_MS;
     }
 
     private static boolean playInstall(Activity a) {
@@ -37,7 +32,7 @@ final class NativeReview {
 
     static void afterInteraction(Activity a) {
         SharedPreferences p = prefs(a);
-        if (pending || requestedThisRun || !due(p.getLong("first", 0), System.currentTimeMillis(),
+        if (pending || requestedThisRun || !NativeReviewPolicy.due(p.getLong("first", 0), System.currentTimeMillis(),
                 p.getBoolean("attempted", false))) return;
         pending = true;
         a.getWindow().getDecorView().postDelayed(() -> {
