@@ -35,7 +35,7 @@ s=s.replace('    <uses-permission','    <uses-sdk android:minSdkVersion="26" and
 open(sys.argv[2],'w').write(s)
 PY
 "$bt/aapt2" link -I "$android" --manifest "$b/AndroidManifest.xml" --java "$b/gen" --min-sdk-version 26 --target-sdk-version 34 -o "$b/base.apk" "$b/res.zip"
-find "$src/java" "$b/gen" -name '*.java' > "$b/java.txt"
+find "$src/java" app/src/offline/java "$b/gen" -name '*.java' > "$b/java.txt"
 if command -v javac >/dev/null; then
   javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$android:$bt/core-lambda-stubs.jar" -d "$b/classes" @"$b/java.txt"
 else

@@ -65,8 +65,13 @@ public class MainActivity extends Activity {
         Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setTextSize(15);b.setTextColor(enabledText(WHITE));b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(pressable(shape(light?0xffe5ebf2:0xff253745,16),16));b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setOnClickListener(v->action.run());add(parent,b,top+4);return b;
     }
     void small(LinearLayout host,String s,int top){add(host,label(s,13,MUTED,false),top);}
+    @Override public void onUserInteraction() {
+        super.onUserInteraction();
+        NativeReview.afterInteraction(this);
+    }
+
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);
+        super.onCreate(state); NativeReview.observe(this);
         light=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)!=android.content.res.Configuration.UI_MODE_NIGHT_YES;
         if(light){BG=0xfff2f5f9;CARD=0xffffffff;WHITE=0xff18273a;MUTED=0xff566a7f;MINT=0xff12634f;}
         String start=getIntent().getStringExtra("profile");if(start!=null)Profiles.select(this,start);
